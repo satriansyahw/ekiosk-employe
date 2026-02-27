@@ -1,0 +1,6 @@
+@EKiosk.API_HostAddress = http://localhost:5065
+
+GET {{EKiosk.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
