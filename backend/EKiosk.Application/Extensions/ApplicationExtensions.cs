@@ -12,16 +12,22 @@ public static class ApplicationExtensions
     {
         // Auth
         services.AddScoped<AuthenticateUserUseCase>();
+        services.AddScoped<LogoutUseCase>();
+        services.AddScoped<RefreshTokenUseCase>();
         
         // Employee
         services.AddScoped<GetEmployeeProfileUseCase>();
         services.AddScoped<GetPayslipsUseCase>();
+        services.AddScoped<GetLeaveBalanceUseCase>();
+        services.AddScoped<UpdateProfileUseCase>();
         
         // HSE
         services.AddScoped<SubmitHazardReportUseCase>();
+        services.AddScoped<SubmitSafetyBriefingUseCase>();
 
         // Operations
         services.AddScoped<ClaimMealVoucherUseCase>();
+        services.AddScoped<SubmitSuggestionUseCase>();
         
         return services;
     }
