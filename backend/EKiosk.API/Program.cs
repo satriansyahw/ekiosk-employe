@@ -1,4 +1,5 @@
 using EKiosk.API.Extensions;
+using EKiosk.Application.Extensions;
 using EKiosk.Infrastructure.Extensions;
 using EKiosk.Infrastructure.Persistence;
 using Serilog;
@@ -18,6 +19,8 @@ builder.Services.AddAuthConfiguration(builder.Configuration);
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddInfrastructureResilience();
 builder.Services.AddInfrastructureValidation();
+builder.Services.AddInfrastructureServices();
+builder.Services.AddApplicationUseCases();
 
 // --- 5. Health Checks ---
 builder.Services.AddHealthChecks()
