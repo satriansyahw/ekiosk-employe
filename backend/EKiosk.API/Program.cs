@@ -4,6 +4,7 @@ using EKiosk.Application.Extensions;
 using EKiosk.Infrastructure.Extensions;
 using EKiosk.Infrastructure.Persistence;
 using Serilog;
+using Prometheus;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,7 +26,7 @@ builder.Services.AddApplicationUseCases();
 
 // --- 5. Health Checks ---
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<EKioskDbContext>();
+    .AddDbContextCheck<EKioskDbContext>(tags: new[] { "ready", "db" });
 
 // --- 6. Security Documentation (Swagger) ---
 builder.Services.AddSecurityDocumentation();
@@ -43,8 +44,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseSerilogRequestLogging();
 
-// --- Exception Handling ---
+app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+app.UseHttpMetrics();
 
 app.UseHttpsRedirection();
 app.UseCors("DefaultPolicy");
@@ -53,7 +56,15 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
 
 // --- Health Check Details ---
 app.MapHealthChecks("/health/details", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
@@ -81,6 +92,7 @@ app.MapControllers();
 try
 {
     Log.Information("Starting EKiosk API...");
+app.MapMetrics();
     app.Run();
 }
 catch (Exception ex)

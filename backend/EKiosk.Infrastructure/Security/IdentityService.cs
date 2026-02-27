@@ -6,12 +6,15 @@ using System.Text;
 using EKiosk.Application.Interfaces;
 using EKiosk.Domain.Entities;
 using BC = BCrypt.Net.BCrypt;
+using Prometheus;
 
 namespace EKiosk.Infrastructure.Security;
 
 public class IdentityService : IIdentityService
 {
     private readonly IConfiguration _configuration;
+    private static readonly Counter AuthAttemptsCounter = Metrics.CreateCounter("ekiosk_auth_attempts_total", "Total number of authentication attempts");
+    private static readonly Counter AuthFailuresCounter = Metrics.CreateCounter("ekiosk_auth_failures_total", "Total number of authentication failures");
 
     public IdentityService(IConfiguration configuration)
     {
@@ -22,7 +25,16 @@ public class IdentityService : IIdentityService
 
     public string HashPin(string pin, string salt) => BC.HashPassword(pin, salt);
 
-    public bool VerifyPin(string pin, string salt, string hash) => BC.Verify(pin, hash);
+    public bool VerifyPin(string pin, string salt, string hash)
+    {
+        AuthAttemptsCounter.Inc();
+        var isValid = BC.Verify(pin, hash);
+        if (!isValid)
+        {
+            AuthFailuresCounter.Inc();
+        }
+        return isValid;
+    }
 
     public string GenerateToken(Employee employee)
     {
