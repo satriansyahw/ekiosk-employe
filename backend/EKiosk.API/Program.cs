@@ -1,4 +1,5 @@
 using EKiosk.API.Extensions;
+using EKiosk.API.Middleware;
 using EKiosk.Application.Extensions;
 using EKiosk.Infrastructure.Extensions;
 using EKiosk.Infrastructure.Persistence;
@@ -41,6 +42,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseSerilogRequestLogging();
+
+// --- Exception Handling ---
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 app.UseHttpsRedirection();
 app.UseCors("DefaultPolicy");
 app.UseRateLimiter();
@@ -49,6 +54,28 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapHealthChecks("/health");
+
+// --- Health Check Details ---
+app.MapHealthChecks("/health/details", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = "application/json";
+        var result = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            status = report.Status.ToString(),
+            duration = report.TotalDuration,
+            details = report.Entries.Select(e => new
+            {
+                key = e.Key,
+                status = e.Value.Status.ToString(),
+                description = e.Value.Description
+            })
+        });
+        await context.Response.WriteAsync(result);
+    }
+});
+
 app.MapControllers();
 
 try
