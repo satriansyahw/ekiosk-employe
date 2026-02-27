@@ -1,18 +1,18 @@
 namespace EKiosk.Domain.Entities;
 
-public record LeaveRequest
+public class LeaveRequest
 {
-    public int Id { get; init; }
-    public int EmployeeId { get; init; }
-    public string? LeaveType { get; init; }
-    public DateTime StartDate { get; init; }
-    public DateTime EndDate { get; init; }
-    public string? Reason { get; init; }
-    public string Status { get; init; } = "Pending";
-    public int? ApprovedBy { get; init; }
-    public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public string? LeaveType { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+    public string? Reason { get; set; }
+    public string Status { get; set; } = "Pending";
+    public int? ApprovedBy { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     // Navigation properties
-    public Employee? Employee { get; init; }
-    public Employee? Approver { get; init; }
+    public Employee? Employee { get; set; }
+    public Employee? Approver { get; set; }
 }

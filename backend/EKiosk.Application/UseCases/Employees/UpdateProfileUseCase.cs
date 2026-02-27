@@ -21,13 +21,10 @@ public class UpdateProfileUseCase
         var employee = await _db.GetAsync<Employee>(e => e.Id == employeeId);
         if (employee == null) return Result.Failure("Employee not found");
 
-        var updatedEmployee = employee with 
-        { 
-            Email = request.Email ?? employee.Email,
-            PhoneNumber = request.PhoneNumber ?? employee.PhoneNumber
-        };
+        employee.Email = request.Email ?? employee.Email;
+        employee.PhoneNumber = request.PhoneNumber ?? employee.PhoneNumber;
 
-        await _db.UpdateAsync(updatedEmployee);
+        await _db.UpdateAsync(employee);
         await _db.SaveChangesAsync();
 
         await _audit.LogActionAsync(employeeId, "PROFILE_UPDATED", $"Email: {request.Email}, Phone: {request.PhoneNumber}", kioskId);

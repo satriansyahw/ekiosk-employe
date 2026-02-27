@@ -16,6 +16,15 @@ public class AuthController : BaseController
         _authenticateUseCase = authenticateUseCase;
     }
 
+    [HttpGet("check-nik/{nik}")]
+    public async Task<IActionResult> CheckNik(string nik)
+    {
+        var useCase = HttpContext.RequestServices.GetRequiredService<CheckNikUseCase>();
+        var exists = await useCase.ExecuteAsync(nik);
+        if (!exists) return NotFound(new { error = "Employee not found." });
+        return Ok(Result<bool>.Success(true));
+    }
+
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {

@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-primary: #1a56db;
+  --color-brand-secondary: #7e3af2;
+  --color-brand-accent: #ff5a1f;
+  --color-kiosk-bg: #0f172a;
+}
+
+body {
+  @apply bg-kiosk-bg text-white antialiased font-sans overflow-hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  touch-action: manipulation;
+}
+
+/* Hide scrollbars for a clean kiosk look */
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

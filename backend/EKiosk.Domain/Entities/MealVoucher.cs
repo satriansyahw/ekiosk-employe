@@ -1,13 +1,13 @@
 namespace EKiosk.Domain.Entities;
 
-public record MealVoucher
+public class MealVoucher
 {
-    public int Id { get; init; }
-    public int EmployeeId { get; init; }
-    public DateTime IssueDate { get; init; } = DateTime.UtcNow;
-    public bool IsRedeemed { get; init; } = false;
-    public DateTime? RedeemedAt { get; init; }
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public DateTime IssueDate { get; set; } = DateTime.UtcNow.Date;
+    public bool IsRedeemed { get; set; } = false;
+    public DateTime? RedeemedAt { get; set; }
 
     // Navigation property
-    public Employee? Employee { get; init; }
+    public Employee? Employee { get; set; }
 }

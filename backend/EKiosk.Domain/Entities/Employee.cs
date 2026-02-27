@@ -1,17 +1,17 @@
 namespace EKiosk.Domain.Entities;
 
-public record Employee
+public class Employee
 {
-    public int Id { get; init; }
-    public string Nik { get; init; } = string.Empty;
-    public string FullName { get; init; } = string.Empty;
-    public string? Email { get; init; }
-    public string? PhoneNumber { get; init; }
-    public int? DepartmentId { get; init; }
-    public string? Position { get; init; }
-    public DateTime JoinDate { get; init; } = DateTime.UtcNow;
-    public bool IsActive { get; init; } = true;
+    public int Id { get; set; }
+    public string Nik { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string? Email { get; set; }
+    public string? PhoneNumber { get; set; }
+    public int? DepartmentId { get; set; }
+    public string? Position { get; set; }
+    public DateTime JoinDate { get; set; } = DateTime.UtcNow;
+    public bool IsActive { get; set; } = true;
     
     // Navigation property
-    public Department? Department { get; init; }
+    public Department? Department { get; set; }
 }

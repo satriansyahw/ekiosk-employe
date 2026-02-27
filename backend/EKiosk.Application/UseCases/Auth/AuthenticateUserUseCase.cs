@@ -67,33 +67,27 @@ public class AuthenticateUserUseCase
 
     private async Task HandleFailedAttempt(UserAccess access, int employeeId, string? kioskId, string? ipAddress)
     {
-        var failedAttempts = access.FailedAttempts + 1;
-        bool shouldLock = failedAttempts >= 3;
+        access.FailedAttempts++;
+        bool shouldLock = access.FailedAttempts >= 3;
+        access.IsLocked = shouldLock;
+        
+        if (shouldLock)
+        {
+            access.LockUntil = DateTime.UtcNow.AddMinutes(15);
+        }
 
-        var updatedAccess = access with 
-        { 
-            FailedAttempts = failedAttempts,
-            IsLocked = shouldLock,
-            LockUntil = shouldLock ? DateTime.UtcNow.AddMinutes(15) : null
-        };
-
-        await _db.UpdateAsync(updatedAccess);
         await _db.SaveChangesAsync();
 
-        await _audit.LogActionAsync(employeeId, "LOGIN_FAILED", $"Failed attempt {failedAttempts}. LockApplied: {shouldLock}", kioskId, ipAddress);
+        await _audit.LogActionAsync(employeeId, "LOGIN_FAILED", $"Failed attempt {access.FailedAttempts}. LockApplied: {shouldLock}", kioskId, ipAddress);
     }
 
     private async Task HandleSuccessfulLogin(UserAccess access, int employeeId, string? kioskId, string? ipAddress)
     {
-        var updatedAccess = access with 
-        { 
-            FailedAttempts = 0, 
-            IsLocked = false, 
-            LockUntil = null,
-            LastLoginAt = DateTime.UtcNow
-        };
+        access.FailedAttempts = 0;
+        access.IsLocked = false;
+        access.LockUntil = null;
+        access.LastLoginAt = DateTime.UtcNow;
 
-        await _db.UpdateAsync(updatedAccess);
         await _db.SaveChangesAsync();
 
         await _audit.LogActionAsync(employeeId, "LOGIN_SUCCESS", "Authentication successful", kioskId, ipAddress);

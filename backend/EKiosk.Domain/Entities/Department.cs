@@ -1,8 +1,8 @@
 namespace EKiosk.Domain.Entities;
 
-public record Department
+public class Department
 {
-    public int Id { get; init; }
-    public string DeptName { get; init; } = string.Empty;
-    public string? ManagerName { get; init; }
+    public int Id { get; set; }
+    public string DeptName { get; set; } = string.Empty;
+    public string? ManagerName { get; set; }
 }

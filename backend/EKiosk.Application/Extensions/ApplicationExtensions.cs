@@ -12,6 +12,7 @@ public static class ApplicationExtensions
     {
         // Auth
         services.AddScoped<AuthenticateUserUseCase>();
+        services.AddScoped<CheckNikUseCase>();
         services.AddScoped<LogoutUseCase>();
         services.AddScoped<RefreshTokenUseCase>();
         

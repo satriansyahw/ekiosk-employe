@@ -49,8 +49,9 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseHttpMetrics();
 
-app.UseHttpsRedirection();
+app.UseRouting();
 app.UseCors("DefaultPolicy");
+app.UseHttpsRedirection();
 app.UseRateLimiter();
 
 app.UseAuthentication();

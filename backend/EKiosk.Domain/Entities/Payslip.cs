@@ -1,18 +1,18 @@
 namespace EKiosk.Domain.Entities;
 
-public record Payslip
+public class Payslip
 {
-    public int Id { get; init; }
-    public int EmployeeId { get; init; }
-    public int PeriodMonth { get; init; }
-    public int PeriodYear { get; init; }
-    public decimal BasicSalary { get; init; }
-    public decimal Allowances { get; init; } = 0;
-    public decimal Deductions { get; init; } = 0;
-    public decimal NetSalary { get; init; }
-    public string? FilePath { get; init; }
-    public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public int PeriodMonth { get; set; }
+    public int PeriodYear { get; set; }
+    public decimal BasicSalary { get; set; }
+    public decimal Allowances { get; set; } = 0;
+    public decimal Deductions { get; set; } = 0;
+    public decimal NetSalary { get; set; }
+    public string? FilePath { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     // Navigation property
-    public Employee? Employee { get; init; }
+    public Employee? Employee { get; set; }
 }
