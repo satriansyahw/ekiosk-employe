@@ -27,8 +27,14 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
+            const hasToken = !!useAuthStore.getState().token;
             useAuthStore.getState().logout();
-            window.location.href = '/';
+
+            // Only force reload if we were previously logged in (session expired)
+            // If we're on the login page and it fails, don't reload as it wipes the UI state
+            if (hasToken) {
+                window.location.href = '/';
+            }
         }
         return Promise.reject(error);
     }

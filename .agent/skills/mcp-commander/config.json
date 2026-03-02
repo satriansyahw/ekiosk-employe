@@ -1,0 +1,8 @@
+{
+    "tools": [
+        "postgres-db",
+        "shell",
+        "filesystem"
+    ],
+    "scope": "workspace"
+}

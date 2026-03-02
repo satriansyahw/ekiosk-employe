@@ -5,35 +5,48 @@ using System.Security.Claims;
 using System.Text;
 using EKiosk.Application.Interfaces;
 using EKiosk.Domain.Entities;
-using BC = BCrypt.Net.BCrypt;
+using Microsoft.Extensions.Logging;
 using Prometheus;
+using BC = BCrypt.Net.BCrypt;
 
 namespace EKiosk.Infrastructure.Security;
 
 public class IdentityService : IIdentityService
 {
     private readonly IConfiguration _configuration;
+    private readonly ILogger<IdentityService> _logger;
     private static readonly Counter AuthAttemptsCounter = Metrics.CreateCounter("ekiosk_auth_attempts_total", "Total number of authentication attempts");
     private static readonly Counter AuthFailuresCounter = Metrics.CreateCounter("ekiosk_auth_failures_total", "Total number of authentication failures");
 
-    public IdentityService(IConfiguration configuration)
+    public IdentityService(IConfiguration configuration, ILogger<IdentityService> logger)
     {
         _configuration = configuration;
+        _logger = logger;
     }
 
     public string GenerateSalt() => BC.GenerateSalt();
 
-    public string HashPin(string pin, string salt) => BC.HashPassword(pin, salt);
+    public string HashPin(string pin, string salt) => BC.HashPassword(pin + salt);
 
     public bool VerifyPin(string pin, string salt, string hash)
     {
+        _logger.LogInformation("Verifying PIN: Length={PinLength}, Salt='{Salt}', Hash='{Hash}'", pin.Length, salt, hash);
         AuthAttemptsCounter.Inc();
-        var isValid = BC.Verify(pin, hash);
-        if (!isValid)
+        try
         {
-            AuthFailuresCounter.Inc();
+            var input = pin + salt;
+            var isValid = BCrypt.Net.BCrypt.Verify(input, hash);
+            if (!isValid)
+            {
+                AuthFailuresCounter.Inc();
+            }
+            return isValid;
         }
-        return isValid;
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error in VerifyPin. HashLength={HashLength}", hash?.Length ?? 0);
+            throw;
+        }
     }
 
     public string GenerateToken(Employee employee)

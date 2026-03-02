@@ -34,9 +34,9 @@ const LoginScreen: React.FC = () => {
         setIsLoading(true);
         setError(null);
         try {
-            const response = await api.post('/auth/login', { nik, pin: pinToUse });
-            const { data } = response.data;
-            setAuth(data, data.token);
+            const response = await api.post('/auth/login', { nik: nik.trim(), pin: pinToUse });
+            const { value } = response.data;
+            setAuth(value, value.token);
         } catch (err: any) {
             setError(err.response?.data?.error || 'Authentication failed.');
             setPin(''); // Clear PIN on error
@@ -125,7 +125,7 @@ const LoginScreen: React.FC = () => {
                             onInput={handleKeypadInput}
                             onDelete={() => setPin(prev => prev.slice(0, -1))}
                             onClear={() => setPin('')}
-                            scrambled={true}
+                            scrambled={false}
                         />
 
                         <button

@@ -60,4 +60,12 @@ public class AuthController : BaseController
         var result = await useCase.ExecuteAsync(request);
         return HandleResult(result);
     }
+
+    [HttpGet("debug/generate-hash/{pin}/{salt}")]
+    public IActionResult GenerateHash(string pin, string salt)
+    {
+        var hash = BCrypt.Net.BCrypt.HashPassword(pin + salt);
+        return Ok(new { pin, salt, hash });
+    }
 }
+
